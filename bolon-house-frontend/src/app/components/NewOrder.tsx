@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { Search, Plus, Minus, X, ShoppingCart, Check, Banknote, Smartphone, CreditCard } from 'lucide-react';
 import { MenuItem } from '../data/menu';
@@ -63,6 +63,16 @@ export function NewOrder() {
   }, [search, currentCat, menuCategories]);
 
   const cartCount = useMemo(() => cart.reduce((s, i) => s + i.quantity, 0), [cart]);
+
+  // Celular: la barra "Ver pedido" se oculta mientras la seccion del pedido esta en pantalla
+  const [pedidoVisible, setPedidoVisible] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById('pedido-actual');
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(([e]) => setPedidoVisible(e.isIntersecting), { threshold: 0.05 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [cartCount > 0]);
 
   // Descuento, propina, IVA, total y vuelto (el servidor vuelve a calcular todo al guardar)
   const lineas = useLineasCalculo(cart);
@@ -260,9 +270,10 @@ export function NewOrder() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
+      {/* grid-cols-1 + min-w-0: en el celular cada columna mide lo que la pantalla */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* LEFT: Menu Browser */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-4 min-w-0">
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--color-text-muted)' }} />
@@ -280,12 +291,12 @@ export function NewOrder() {
 
           {/* Category Pills */}
           {!search && (
-            <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex flex-wrap gap-2">
               {menuCategories.map(cat => (
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all"
                   style={activeCategory === cat.id
                     ? { backgroundColor: 'var(--color-accent)', color: '#ffffff' }
                     : { backgroundColor: 'var(--color-card)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }
@@ -306,13 +317,13 @@ export function NewOrder() {
           )}
 
           {/* Items Grid */}
-          <div className="grid sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {displayItems.map(item => (
               <button
                 key={item.id}
                 onClick={() => openModal(item)}
                 disabled={!!pedidoCreadoId}
-                className="w-full flex items-center justify-between p-4 rounded-xl text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] group disabled:opacity-50 disabled:pointer-events-none"
+                className="w-full min-w-0 flex items-center justify-between p-4 rounded-xl text-left transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] group disabled:opacity-50 disabled:pointer-events-none"
                 style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}
               >
                 <div className="flex-1 min-w-0 pr-3">
@@ -343,9 +354,9 @@ export function NewOrder() {
         </div>
 
         {/* RIGHT: Order Cart */}
-        <div className="space-y-4">
+        <div id="pedido-actual" className="space-y-4 min-w-0 scroll-mt-4">
           {/* Customer Info */}
-          <div className="rounded-2xl p-5 space-y-3" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
+          <div className="rounded-2xl p-4 sm:p-5 space-y-3" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
             <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>Datos del Pedido</h3>
             <div>
               <label className="block text-xs mb-1.5 font-medium" style={{ color: 'var(--color-text-muted)' }}>Cliente *</label>
@@ -389,14 +400,14 @@ export function NewOrder() {
                     type="button"
                     disabled={!!pedidoCreadoId}
                     onClick={() => setPaymentMethod(value)}
-                    className="flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all min-w-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex flex-col 2xl:flex-row items-center justify-center gap-1 2xl:gap-1.5 px-1 py-2 rounded-xl text-[11px] sm:text-xs font-medium transition-all min-w-0 disabled:opacity-60 disabled:cursor-not-allowed"
                     style={paymentMethod === value
                       ? { backgroundColor: 'var(--color-accent)', color: '#ffffff' }
                       : { backgroundColor: 'var(--color-card-inner)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }
                     }
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{label}</span>
+                    <span className="truncate max-w-full">{label}</span>
                   </button>
                 ))}
               </div>
@@ -418,7 +429,7 @@ export function NewOrder() {
           </div>
 
           {/* Cart */}
-          <div className="rounded-2xl p-5" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
+          <div className="rounded-2xl p-4 sm:p-5" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
             <div className="flex items-center gap-2 mb-4">
               <ShoppingCart className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
               <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>Pedido</h3>
@@ -524,7 +535,7 @@ export function NewOrder() {
           )}
 
           {pedidoCreadoId && paymentMethod === 'card' && !pagoTarjeta && (
-            <div className="rounded-2xl p-5" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
+            <div className="rounded-2xl p-4 sm:p-5" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
               <PagoTarjetaPaypal
                 pedidoIds={[pedidoCreadoId]}
                 descuento={{ tipo: ajustes.paraPedido().discount.type, valor: ajustes.paraPedido().discount.value }}
@@ -553,15 +564,33 @@ export function NewOrder() {
             <button
               onClick={handleSubmit}
               disabled={!cart.length || !customerName.trim() || !!ajustes.error || enviando}
-              className="w-full py-4 rounded-xl font-semibold text-base transition-all duration-200 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3.5 sm:py-4 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
             >
-              <Check className="w-5 h-5" />
+              <Check className="w-5 h-5 shrink-0" />
               Confirmar Orden {totales.total > 0 && `· $${totales.total.toFixed(2)}`}
             </button>
           )}
         </div>
       </div>
+
+      {/* Celular: el pedido queda debajo del menu; esta barra lleva directo a el y al boton de confirmar */}
+      {cartCount > 0 && !pedidoCreadoId && !pedidoVisible && (
+        <>
+          <button
+            type="button"
+            onClick={() => document.getElementById('pedido-actual')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="lg:hidden fixed bottom-4 left-4 right-4 z-30 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl font-semibold text-sm shadow-lg"
+            style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <ShoppingCart className="w-5 h-5 shrink-0" />
+              <span className="truncate">Ver pedido ({cartCount})</span>
+            </span>
+            <span className="shrink-0">${totales.total.toFixed(2)}</span>
+          </button>
+        </>
+      )}
 
       {/* Comprobante de la factura */}
       {/* Cerrarlo solo oculta el comprobante; la orden se termina con el botón "Terminar" */}
