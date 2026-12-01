@@ -165,7 +165,9 @@ export function Root() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--color-bg)' }}>
+    // 100dvh: alto VISIBLE de la pantalla (en el celular 100vh incluye la barra del navegador y la
+    // pagina entera se desplazaba). Si el navegador no lo soporta, queda h-screen.
+    <div className="flex h-screen overflow-hidden" style={{ backgroundColor: 'var(--color-bg)', height: '100dvh' }}>
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col shrink-0" style={{ backgroundColor: 'var(--color-sidebar)' }}>
         <SidebarContent user={user} onLogout={handleLogout} />
@@ -190,9 +192,9 @@ export function Root() {
 
       {/* Main */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Mobile Header */}
+        {/* Mobile Header: fijo arriba (position: fixed) para que no desaparezca al bajar en ninguna pantalla */}
         <header
-          className="lg:hidden flex items-center justify-between px-4 py-4 shrink-0"
+          className="lg:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4"
           style={{ backgroundColor: 'var(--color-sidebar)', borderBottom: '1px solid var(--color-border)' }}
         >
           <button onClick={() => setSidebarOpen(true)} className="transition-colors" style={{ color: 'var(--color-text-muted)' }}>
@@ -204,6 +206,8 @@ export function Root() {
           </div>
           <div className="w-6" />
         </header>
+        {/* Espacio que ocupa la barra fija, para que no tape el contenido */}
+        <div className="lg:hidden h-14 shrink-0" aria-hidden />
 
         <main className="flex-1 overflow-y-auto p-4 lg:p-8">
           <Outlet />
