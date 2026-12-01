@@ -1,0 +1,67 @@
+# Despliegue del backend en Render (plan gratuito). Render lee este archivo al crear el
+# servicio con "New > Blueprint". Las claves (sync: false) se pegan en el panel de Render:
+# nunca se escriben aqui.
+services:
+  - type: web
+    name: cavalero-api
+    runtime: node
+    plan: free
+    region: virginia            # cerca de Neon (AWS us-east-1) y de Ecuador
+    rootDir: bolon-house-backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: JWT_EXPIRE
+        value: 1d
+      - key: GEMINI_MODELO
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_RAZONAMIENTO
+        value: minimal
+      - key: PAYPAL_BASE_URL
+        value: https://api-m.sandbox.paypal.com
+      - key: IVA_PORCENTAJE
+        value: "15"
+      - key: COCINA_PEDIDOS_SIMULTANEOS
+        value: "2"
+      - key: TIEMPO_DELIVERY_MIN
+        value: "10"
+      # Valores secretos o propios del negocio: se completan en el panel de Render
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: WA_PHONE_NUMBER_ID
+        sync: false
+      - key: WA_BUSINESS_ACCOUNT_ID
+        sync: false
+      - key: WA_TOKEN
+        sync: false
+      - key: META_VERIFY_TOKEN
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: TRANSFERENCIA_BANCO
+        sync: false
+      - key: TRANSFERENCIA_TIPO_CUENTA
+        sync: false
+      - key: TRANSFERENCIA_NUMERO_CUENTA
+        sync: false
+      - key: TRANSFERENCIA_TITULAR
+        sync: false
+      - key: TRANSFERENCIA_IDENTIFICACION
+        sync: false
+      - key: NEGOCIO_NOMBRE
+        sync: false
+      - key: NEGOCIO_RUC
+        sync: false
+      - key: NEGOCIO_DIRECCION
+        sync: false
+      - key: NEGOCIO_TELEFONO
+        sync: false
