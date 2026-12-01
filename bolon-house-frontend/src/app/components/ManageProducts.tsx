@@ -157,9 +157,10 @@ export function ManageProducts() {
       </div>
 
       {/* Category Tabs */}
-      <div className="flex gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* En varias filas: en el celular se ven todas las categorias sin desplazarse */}
+      <div className="flex flex-wrap gap-2">
         <button onClick={() => { setActiveCategory('all'); setSearch(''); }}
-          className="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all shrink-0"
+          className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all"
           style={activeCategory === 'all'
             ? { backgroundColor: 'var(--color-accent)', color: '#ffffff' }
             : { backgroundColor: 'var(--color-card)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}>
@@ -169,7 +170,7 @@ export function ManageProducts() {
           const count = products.filter(p => p.categoryId === cat.id).length;
           return (
             <button key={cat.id} onClick={() => { setActiveCategory(cat.id); setSearch(''); }}
-              className="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all shrink-0"
+              className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all"
               style={activeCategory === cat.id
                 ? { backgroundColor: 'var(--color-accent)', color: '#ffffff' }
                 : { backgroundColor: 'var(--color-card)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}>
