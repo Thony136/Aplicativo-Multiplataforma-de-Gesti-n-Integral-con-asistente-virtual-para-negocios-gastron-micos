@@ -99,6 +99,9 @@ export const api = {
 
   // ---- Mesas (estado y próximas reservas) ----
   listarMesas: () => request('/mesas'),
+  // El mesero cambia la mesa de una reserva (el servidor avisa al cliente por WhatsApp)
+  reasignarMesaReserva: (idReserva: number, idMesa: number) =>
+    request(`/mesas/reservas/${idReserva}/mesa`, { method: 'PUT', body: JSON.stringify({ idMesa }) }),
 
   // ---- Cobro de mesa ----
   cobrarPedidos: (datos: Record<string, unknown>) =>

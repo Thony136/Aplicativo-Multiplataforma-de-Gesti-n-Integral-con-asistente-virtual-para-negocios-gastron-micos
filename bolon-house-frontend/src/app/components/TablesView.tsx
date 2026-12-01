@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { ShoppingCart, DollarSign, X, Check, Search, Plus, Minus, Banknote, Smartphone, FileText, CreditCard, CalendarClock, BellRing, UtensilsCrossed, Timer } from 'lucide-react';
+import { ShoppingCart, DollarSign, X, Check, Search, Plus, Minus, Banknote, Smartphone, FileText, CreditCard, CalendarClock, BellRing, UtensilsCrossed, Timer, ArrowLeftRight } from 'lucide-react';
 import { api } from '../services/api';
 import { useOrders, Order } from '../context/AppContext';
 import { useMenuData } from '../hooks/useMenuData';
@@ -9,6 +9,7 @@ import { DatosTransferencia } from './DatosTransferencia';
 import { PagoTarjetaPaypal, ResultadoPagoTarjeta } from './PagoTarjetaPaypal';
 import { calcularTotales } from '../utils/calculos';
 import { MenuItem } from '../data/menu';
+import { ReasignarReservaModal, ReservaParaReasignar, MesaParaReasignar } from './ReasignarReservaModal';
 
 
 const TOTAL_MESAS = 7;
@@ -58,7 +59,7 @@ const STATUS_STYLE: Record<MesaStatus, { bg: string; label: string }> = {
 
 // Reserva confirmada que aún no termina (la crea el asistente de WhatsApp)
 type ReservaMesa = { id: number; nombreCliente: string; personas: number; fechaHora: string; duracionMin: number };
-type MesaBD = { numero: number; capacidad: number; estado: 'disponible' | 'reservada' | 'ocupada'; reservas: ReservaMesa[] };
+type MesaBD = { id: number; numero: number; capacidad: number; estado: 'disponible' | 'reservada' | 'ocupada'; reservas: ReservaMesa[] };
 
 // "2026-11-16T09:00" -> "Mañana 09:00" / "Hoy 20:30" / "18/11 13:00"
 const cuandoReserva = (fechaHora: string) => {
@@ -116,8 +117,9 @@ export function TablesView() {
 
   // Estado de las mesas en la base (VW_estado_mesa) y sus próximas reservas
   const [mesasBD, setMesasBD] = useState<MesaBD[]>([]);
+  const cargarMesas = () => api.listarMesas().then(setMesasBD).catch(() => {});
   useEffect(() => {
-    const cargar = () => api.listarMesas().then(setMesasBD).catch(() => {});
+    const cargar = cargarMesas;
     cargar();
     const intervalo = setInterval(cargar, 15000); // las reservas llegan por WhatsApp
     return () => clearInterval(intervalo);
@@ -182,6 +184,17 @@ export function TablesView() {
     }
     listosVistos.current = ids;
   }, [listosParaServir]);
+
+  // --- Cambiar la mesa de una reserva (se avisa al cliente por WhatsApp) ---
+  const [reservaReasignar, setReservaReasignar] = useState<ReservaParaReasignar | null>(null);
+  const [mesasExpandidas, setMesasExpandidas] = useState<number[]>([]);
+  const mesasParaReasignar: MesaParaReasignar[] = useMemo(() => mesasBD.map(m => {
+    const vista = mesas.find(x => x.numero === m.numero);
+    return {
+      id: m.id, numero: m.numero, capacidad: m.capacidad, reservas: m.reservas,
+      ocupadaAhora: vista ? vista.status === 'ocupada' || vista.status === 'porCobrar' : m.estado === 'ocupada',
+    };
+  }), [mesasBD, mesas]);
 
   const marcarServido = (id: string) => updateOrderStatus(id, 'delivered');
 
@@ -449,17 +462,32 @@ export function TablesView() {
               ))}
               {mesa.reservas.length > 0 && (
                 <div className="w-full space-y-1">
-                  {mesa.reservas.slice(0, 2).map(r => (
-                    <div key={r.id} className="flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-xs" style={{ backgroundColor: 'var(--color-card-inner)', border: '1px solid var(--color-border)' }}>
-                      <CalendarClock className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: 'var(--color-info)' }} />
-                      <span style={{ color: 'var(--color-text)' }}>
-                        <span className="font-semibold">{cuandoReserva(r.fechaHora)}</span>
-                        <span style={{ color: 'var(--color-text-muted)' }}> · {r.nombreCliente} · {r.personas} pers.</span>
-                      </span>
+                  {(mesasExpandidas.includes(mesa.numero) ? mesa.reservas : mesa.reservas.slice(0, 2)).map(r => (
+                    <div key={r.id} className="rounded-lg px-2 py-1.5 text-xs space-y-1" style={{ backgroundColor: 'var(--color-card-inner)', border: '1px solid var(--color-border)' }}>
+                      <div className="flex items-start gap-1.5">
+                        <CalendarClock className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: 'var(--color-info)' }} />
+                        <span className="min-w-0" style={{ color: 'var(--color-text)' }}>
+                          <span className="font-semibold">{cuandoReserva(r.fechaHora)}</span>
+                          <span style={{ color: 'var(--color-text-muted)' }}> · {r.nombreCliente} · {r.personas} pers.</span>
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => setReservaReasignar({ ...r, mesaActual: mesa.numero })}
+                        className="w-full flex items-center justify-center gap-1 py-1 rounded-md text-[11px] font-semibold transition-all hover:opacity-90"
+                        style={{ color: 'var(--color-info)', border: '1px solid var(--color-info)' }}
+                      >
+                        <ArrowLeftRight className="w-3 h-3" /> Cambiar mesa
+                      </button>
                     </div>
                   ))}
                   {mesa.reservas.length > 2 && (
-                    <p className="text-[11px] text-center" style={{ color: 'var(--color-text-muted)' }}>+{mesa.reservas.length - 2} reserva(s) más</p>
+                    <button
+                      onClick={() => setMesasExpandidas(xs => xs.includes(mesa.numero) ? xs.filter(n => n !== mesa.numero) : [...xs, mesa.numero])}
+                      className="w-full text-[11px] text-center underline"
+                      style={{ color: 'var(--color-text-muted)' }}
+                    >
+                      {mesasExpandidas.includes(mesa.numero) ? 'Ver menos' : `+${mesa.reservas.length - 2} reserva(s) más`}
+                    </button>
                   )}
                 </div>
               )}
@@ -783,6 +811,15 @@ export function TablesView() {
             )}
           </div>
         </div>
+      )}
+      {/* Modal: cambiar la mesa de una reserva */}
+      {reservaReasignar && (
+        <ReasignarReservaModal
+          reserva={reservaReasignar}
+          mesas={mesasParaReasignar}
+          onClose={() => setReservaReasignar(null)}
+          onReasignada={cargarMesas}
+        />
       )}
     </div>
   );

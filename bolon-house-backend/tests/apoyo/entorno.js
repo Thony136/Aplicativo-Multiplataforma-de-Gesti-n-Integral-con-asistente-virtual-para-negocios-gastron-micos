@@ -24,7 +24,7 @@ const db = require(path.join(RAIZ, 'config', 'db'));
 const meta = {
   enviados: [], // { numero, tipo: 'texto'|'interactivo'|'documento', texto, opciones }
   rechazarInteractivos: false,
-  fallarEnvios: false,
+  fallarEnvios: false, // true: Meta no responde; un numero: Meta rechaza con ese codigo de error
 };
 let contadorMeta = 0;
 const idMeta = () => `wamid.prueba.${++contadorMeta}`;
@@ -35,9 +35,17 @@ const opcionesDe = (interactivo) => {
   return interactivo.action.sections.flatMap((s) => s.rows.map((r) => ({ id: r.id, titulo: r.title })));
 };
 
+// Error como lo entrega axios: con codigo (por ejemplo 131047, fuera de la ventana de 24 h)
+const errorMeta = (codigo) => {
+  if (typeof codigo !== 'number') return new Error('Meta no disponible (simulado)');
+  const e = new Error(`Meta rechazo el mensaje (simulado ${codigo})`);
+  e.response = { data: { error: { code: codigo, message: `Error ${codigo} (simulado)` } } };
+  return e;
+};
+
 const metaSimulado = {
   async enviarWhatsApp(numero, texto) {
-    if (meta.fallarEnvios) throw new Error('Meta no disponible (simulado)');
+    if (meta.fallarEnvios) throw errorMeta(meta.fallarEnvios);
     meta.enviados.push({ numero, tipo: 'texto', texto });
     return idMeta();
   },

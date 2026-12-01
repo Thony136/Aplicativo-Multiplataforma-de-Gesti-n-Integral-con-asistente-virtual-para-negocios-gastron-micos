@@ -94,8 +94,9 @@ cd bolon-house-backend
 npm test
 ```
 
-49 escenarios de conversación del asistente: mensajes incompletos, errores de interpretación de
-la IA, cancelaciones, reservas simultáneas y ausencia de disponibilidad. Usan la base real dentro
+60 escenarios: 49 de conversación del asistente (mensajes incompletos, errores de interpretación de
+la IA, cancelaciones, reservas simultáneas y ausencia de disponibilidad) y 11 del cambio de mesa de
+una reserva por el mesero (mesa ocupada o sin capacidad, aviso al cliente y falla de WhatsApp). Usan la base real dentro
 de una transacción que se revierte al final (no dejan datos) y simulan Meta y Gemini, así que no
 envían mensajes reales ni gastan la cuota de la IA.
 
@@ -104,7 +105,7 @@ envían mensajes reales ni gastan la cuota de la IA.
 1. Corre el backend y el frontend en paralelo.
 2. Inicia sesión con el administrador creado con `npm run crear-admin` y crea los usuarios de cada rol.
 3. Como **cajero**, abre la caja en **Cierre de Caja** (todo cobro y gasto se registra en la caja abierta).
-4. Como **mesero**, toma pedidos desde **Mesas**; como **cocina**, avanza su estado en **Órdenes**.
+4. Como **mesero**, toma pedidos desde **Mesas** y, si hace falta, cambia la mesa de una reserva con **Cambiar mesa** (el cliente recibe el aviso por WhatsApp); como **cocina**, avanza su estado en **Órdenes**.
 5. Como **cajero**, cobra los pedidos (efectivo, transferencia o tarjeta) y cierra la caja:
    las ventas y los gastos los calcula la base de datos.
 6. Como **administrador**, revisa el **Dashboard**, **Reportes**, **Productos**, **Usuarios** y el historial de cierres.
@@ -130,6 +131,7 @@ Importa `bolon-house-postman.json` para probar la API por separado del frontend.
 | PUT  | /api/productos/:id | admin |
 | DELETE | /api/productos/:id | admin |
 | GET  | /api/mesas | privado |
+| PUT  | /api/mesas/reservas/:id/mesa | mesero, admin (cambia la mesa de una reserva y avisa al cliente por WhatsApp) |
 | GET  | /api/pedidos | privado |
 | GET  | /api/pedidos/:id | privado |
 | POST | /api/pedidos | cajero, mesero |

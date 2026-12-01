@@ -70,6 +70,16 @@ async function registrarRespuesta({ idMensaje, idConversacion, contenido, enviad
   );
 }
 
+// Mensaje que el local envia por iniciativa propia (sin mensaje entrante que responder),
+// por ejemplo el aviso de que el mesero cambio la mesa de la reserva.
+async function registrarSaliente({ idConversacion, contenido, enviado, idMensajeMeta }, db = pool) {
+  await db.query(
+    `INSERT INTO TB_T_mensaje_whatsapp (id_conversacion, id_mensaje_meta, direccion, contenido, estado)
+     VALUES ($1, $2, 'saliente', $3, $4)`,
+    [idConversacion, idMensajeMeta || null, contenido, enviado ? 'enviado' : 'error']
+  );
+}
+
 // contexto = { historial, pedido } ; pedido: pedido por WhatsApp aun sin confirmar (o null)
 async function guardarContexto(idConversacion, { historial, pedido, menu, flujo, nombreCliente, finalizar }, db = pool) {
   await db.query(
@@ -181,6 +191,7 @@ module.exports = {
   registrarEntrante,
   marcarProcesado,
   registrarRespuesta,
+  registrarSaliente,
   guardarContexto,
   reservarMesa,
 };
