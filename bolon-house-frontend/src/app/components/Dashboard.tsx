@@ -192,10 +192,12 @@ export function Dashboard() {
 
       {/* Tabla de últimas ventas + Top productos — admin only */}
       {user?.role === 'admin' && (
-        <div className="grid xl:grid-cols-3 gap-4">
+        // grid-cols-1 + min-w-0: en celular cada tarjeta mide lo que la pantalla; la tabla se
+        // desplaza hacia los lados dentro de su tarjeta en lugar de ensanchar la pagina
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           {/* Últimas ventas — 2/3 */}
-          <div className="xl:col-span-2 rounded-2xl p-3" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
-            <div className="flex items-center justify-between mb-3">
+          <div className="xl:col-span-2 min-w-0 rounded-2xl p-3" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>Últimas Ventas</h3>
               <span className="text-xs px-2.5 py-1 rounded-full font-medium" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent) 15%, transparent)', color: 'var(--color-accent)' }}>
                 {orders.length - totalCancelados} ventas en total{totalCancelados > 0 ? ` · ${totalCancelados} cancelada${totalCancelados !== 1 ? 's' : ''}` : ''}
@@ -260,7 +262,7 @@ export function Dashboard() {
           </div>
 
           {/* Más vendidos hoy — 1/3 */}
-          <div className="rounded-2xl p-3" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
+          <div className="min-w-0 rounded-2xl p-3" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
             <div className="flex items-center gap-2 mb-3">
               <ShoppingBag className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
               <h3 className="font-semibold" style={{ color: 'var(--color-text)' }}>Más Vendidos Hoy</h3>
