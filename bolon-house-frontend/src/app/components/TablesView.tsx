@@ -597,19 +597,20 @@ export function TablesView() {
 
       {/* Modal: Agregar Productos */}
       {mesaAgregar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={cerrarModalAgregar} />
-          <div className="relative z-10 rounded-2xl w-full max-w-3xl shadow-2xl flex flex-col max-h-[90vh]" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
-            <div className="flex items-center justify-between p-5" style={{ borderBottom: '1px solid var(--color-border)' }}>
-              <h3 className="font-bold text-lg" style={{ color: 'var(--color-text)' }}>Mesa {mesaAgregar} — Agregar Productos</h3>
-              <button onClick={cerrarModalAgregar} className="hover:opacity-70" style={{ color: 'var(--color-text-muted)' }}>
+          <div className="relative z-10 rounded-2xl w-full max-w-3xl min-w-0 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
+            <div className="flex items-center justify-between gap-3 p-4 sm:p-5" style={{ borderBottom: '1px solid var(--color-border)' }}>
+              <h3 className="font-bold text-base sm:text-lg min-w-0" style={{ color: 'var(--color-text)' }}>Mesa {mesaAgregar} — Agregar Productos</h3>
+              <button onClick={cerrarModalAgregar} className="hover:opacity-70 shrink-0" style={{ color: 'var(--color-text-muted)' }}>
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 grid md:grid-cols-2 gap-5">
+            {/* grid-cols-1 + min-w-0: en el celular todo mide lo que la pantalla (sin desplazamiento lateral) */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               {/* Menú */}
-              <div className="space-y-3">
+              <div className="space-y-3 min-w-0">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--color-text-muted)' }} />
                   <input
@@ -623,12 +624,12 @@ export function TablesView() {
                 </div>
 
                 {!search && (
-                  <div className="flex gap-2 overflow-x-auto pb-1">
+                  <div className="flex flex-wrap gap-2">
                     {menuCategories.map(cat => (
                       <button
                         key={cat.id}
                         onClick={() => setActiveCategory(cat.id)}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0"
+                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap"
                         style={activeCategory === cat.id
                           ? { backgroundColor: 'var(--color-accent)', color: '#ffffff' }
                           : { backgroundColor: 'var(--color-card-inner)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}
@@ -639,7 +640,8 @@ export function TablesView() {
                   </div>
                 )}
 
-                <div className="space-y-2 max-h-72 overflow-y-auto">
+                {/* En el celular la lista no tiene su propio desplazamiento: se desplaza todo el modal */}
+                <div className="space-y-2 md:max-h-72 md:overflow-y-auto">
                   {displayItems.map(item => (
                     <button
                       key={item.id}
@@ -658,7 +660,7 @@ export function TablesView() {
               </div>
 
               {/* Carrito */}
-              <div className="space-y-3">
+              <div className="space-y-3 min-w-0">
                 <input
                     type="text"
                     value={customerName}
@@ -724,7 +726,7 @@ export function TablesView() {
               </div>
             </div>
 
-            <div className="p-5" style={{ borderTop: '1px solid var(--color-border)' }}>
+            <div className="p-4 sm:p-5" style={{ borderTop: '1px solid var(--color-border)' }}>
               {errorAgregar && (
                 <p className="text-sm rounded-xl px-3 py-2 mb-3" style={{ backgroundColor: 'color-mix(in srgb, var(--color-error) 15%, transparent)', color: 'var(--color-error)' }}>{errorAgregar}</p>
               )}

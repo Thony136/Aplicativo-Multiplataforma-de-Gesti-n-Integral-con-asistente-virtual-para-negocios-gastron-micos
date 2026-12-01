@@ -259,7 +259,8 @@ export function OrdersList() {
       )}
 
       {/* Status Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+      {/* En varias filas: en el celular se ven todos los estados sin desplazarse */}
+      <div className="flex flex-wrap gap-2">
         {(['all', 'pending', 'preparing', 'ready', 'delivered', 'cancelled'] as const).map(status => {
           const cfg = status === 'all' ? null : status === 'cancelled' ? CANCELADO : STATUS_CONFIG[status];
           const label = status === 'all' ? 'Todas' : cfg!.label;
@@ -269,7 +270,7 @@ export function OrdersList() {
             <button
               key={status}
               onClick={() => setActiveFilter(status)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all"
               style={isActive
                 ? { backgroundColor: cfg?.color || 'var(--color-accent)', color: '#ffffff' }
                 : { backgroundColor: 'var(--color-card)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }
