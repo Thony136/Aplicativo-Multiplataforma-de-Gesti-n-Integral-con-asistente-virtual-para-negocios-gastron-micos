@@ -1,0 +1,35 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (claves, tokens, contrasenas). Solo se sube el .env.example
+.env
+.env.*
+!.env.example
+
+# Compilados
+dist/
+build/
+
+# Archivos subidos por los clientes (comprobantes de transferencia: datos personales)
+uploads/
+**/uploads/
+
+# Comprobantes y archivos de prueba generados localmente
+comprobante_*.pdf
+comprobante_*.png
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

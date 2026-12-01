@@ -1,0 +1,4 @@
+node_modules/
+.env
+# Comprobantes de transferencia de los clientes (datos personales)
+uploads/
